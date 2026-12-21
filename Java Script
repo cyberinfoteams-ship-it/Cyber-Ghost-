@@ -1,0 +1,290 @@
+var _A=typeof arguments!="undefined"?Array.prototype.slice.call(arguments):[];
+(async function(ARGS){
+try{
+var L="━━━━━━━━━━━━━━━━━━━━";
+var BASE="https://asgardx5.up.railway.app/api/";
+var TOOLS=[
+  ["pk","📞 Phone Lookup (PK)","pk","num","📱 Telecom"],["number","📱 Number Lookup","number","num","📱 Telecom"],
+  ["name","🔍 Name Lookup","name","name","📱 Telecom"],["aadhar","🪪 Aadhaar Info","aadhar","num","📱 Telecom"],
+  ["adharfamily","👨‍👩‍👧‍👦 Aadhaar Family","adharfamily","num","📱 Telecom"],["upi","💸 UPI Info","upi","upi","📱 Telecom"],
+  ["numtoupi","🔄 Number → UPI","numtoupi","num","📱 Telecom"],["adv","🕵️ Advanced Lookup","adv","num","📱 Telecom"],
+  ["paytm","💙 Paytm Info","paytm","num","📱 Telecom"],["imei","📲 IMEI Info","imei","imei","📱 Telecom"],
+  ["calltracer","📡 Call Tracer","calltracer","num","📱 Telecom"],["numleak","🕳️ Number Leak Check","numleak","num","📱 Telecom"],
+  ["voter","🗳️ Voter ID Lookup","voter","id","📱 Telecom"],["num2pic","🖼️ Number → Picture","num2pic","number","📱 Telecom"],
+  ["bomber","💣 SMS Bomber","bomber","number","📱 Telecom"],
+
+  ["vehicle","🚗 Vehicle Info","vehicle","vehicle","🚗 Vehicle"],["veh2num","🔢 Vehicle → Number","veh2num","vehicle","🚗 Vehicle"],
+  ["challan","🚨 Vehicle Challan","challan","vehicle","🚗 Vehicle"],["fastag","🛣️ FASTag Info","fastag","vehicle","🚗 Vehicle"],
+  ["rcpdf","📄 RC PDF","rcpdf","vehicle","🚗 Vehicle"],["num2veh","🚘 Number → Vehicle","num2veh","num","🚗 Vehicle"],
+  ["rcchip","🔩 RC Chip Info","rcchip","vehicle","🚗 Vehicle"],["veh2","🏎️ Vehicle Info v2","veh2","vehicle","🚗 Vehicle"],
+  ["pan","💳 PAN Info","pan","pan","🚗 Vehicle"],["panadv","🛡️ PAN Advanced","panadv","pan","🚗 Vehicle"],
+  ["name2gstin","🧾 Name → GSTIN","name2gstin","name","🚗 Vehicle"],["gstreturns","📊 GST Returns","gstreturns","gstin","🚗 Vehicle"],
+  ["gstin2pan","🔁 GSTIN → PAN","gstin2pan","gstin","🚗 Vehicle"],["pantogstin","📑 PAN → GSTIN","pantogstin","pan","🚗 Vehicle"],
+
+  ["insta","📸 Instagram Info","insta","username","🌐 Social"],["tg","✈️ Telegram Username","tg","info","🌐 Social"],
+  ["tgidinfo","🆔 Telegram ID → Num","tgidinfo","id","🌐 Social"],["snap","👻 Snapchat Info","snap","username","🌐 Social"],
+  ["email","📧 Email → Info","email","email","🌐 Social"],["git","🐙 GitHub Lookup","git","username","🌐 Social"],
+  ["ip","🌐 IP Info","ip","ip","🌐 Social"],["ifsc","🏦 IFSC Info","ifsc","ifsc","🌐 Social"],
+  ["pincode","📮 Pincode Info","pincode","pin","🌐 Social"],
+
+  ["ff","🔥 Free Fire Info","ff","uid","🎮 Games"],["bgmi","🎯 BGMI Info","bgmi","uid","🎮 Games"],
+  ["music","🎵 Music Downloader","music","song","🎮 Games"]
+];
+var TMAP={},TMAP_ID={};
+TOOLS.forEach(function(x){TMAP[x[1]]=x;TMAP_ID[x[0]]=x;});
+
+var M={token:"8647846478:AAFMsMV60EDAOgq-VaCYDrSIHRKQe3QOiqo",adminId:5463189708,admins:[],support:"@asgardx5",brand:"ASGARD CYBER INFO",footer:"ASGARD CYBER INFO | @asgardx5",logo:"",upi:"cyberinfo@upi",price:50,globalKey:"cyberinfo",customKeys:{},tools:TOOLS.map(function(x){return x[0];})};
+var DB="https://webcyberpay-default-rtdb.asia-southeast1.firebasedatabase.app",SEC="tok_fzqbfaixnmx6a9uvp";
+var S=typeof window!="undefined"?window:globalThis;
+var ld=function(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}};
+var sv=function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+S._cf=S._cf||ld("ci_cf10",{master:M});if(!S._cf.master)S._cf.master=M;
+S._us=S._us||{};S._st=S._st||{};S._ss=S._ss||{};S._or=S._or||ld("ci_or10",{});S._pl=S._pl||{};
+
+function isAdmin(c,cid){
+  var id=Number(cid);
+  return id===Number(c.adminId)||(c.admins&&c.admins.indexOf(id)!==-1);
+}
+
+async function tg(tk,m,b){var r=await fetch("https://api.telegram.org/bot"+tk+"/"+m,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});return await r.json();}
+async function tx(tk,id,h,kb){var b={chat_id:id,text:h,parse_mode:"HTML"};if(kb)b.reply_markup=kb;return await tg(tk,"sendMessage",b);}
+async function ph(tk,id,u,c,kb){var b={chat_id:id,photo:u,caption:c,parse_mode:"HTML"};if(kb)b.reply_markup=kb;var r=await tg(tk,"sendPhoto",b);return (!r||!r.ok)?await tx(tk,id,c,kb):r;}
+
+async function chkUtr(utr,amt){
+  try{
+    var r=await fetch(DB+"/transactions.json?auth="+SEC);if(!r.ok)return false;
+    var d=await r.json();if(!d)return false;var now=Date.now();
+    for(var k in d){var x=d[k];if(!x)continue;if(String(x.utr||x.txnId||"").trim()==utr&&Number(x.amount||0)>=amt&&(now-Number(x.timestamp||x.time||now))<=600000)return true;}
+  }catch(e){}return false;
+}
+
+function runChild(bid){
+  if(S._pl[bid])return;var c=S._cf[bid];if(!c||!c.token)return;var off=0;
+  S._pl[bid]=setInterval(async function(){
+    if(!S._cf[bid]){clearInterval(S._pl[bid]);delete S._pl[bid];return;}
+    try{var r=await fetch("https://api.telegram.org/bot"+c.token+"/getUpdates?offset="+off+"&timeout=5");var d=await r.json();
+    if(d&&d.ok&&d.result)for(var i=0;i<d.result.length;i++){off=d.result[i].update_id+1;if(d.result[i].message)await handle(bid,d.result[i].message);}}catch(e){}
+  },3000);
+}
+for(var id in S._cf)if(id!="master")runChild(id);
+
+function catKb(catName){
+  var rows=[],cur=[];
+  TOOLS.forEach(function(x){
+    if(x[4]==catName){cur.push({text:x[1]});if(cur.length==2){rows.push(cur);cur=[];}}
+  });
+  if(cur.length)rows.push(cur);
+  rows.push([{text:"⬅️ MAIN MENU"}]);
+  return {keyboard:rows,resize_keyboard:true};
+}
+
+async function handle(bid,m){
+  var c=S._cf[bid],mc=S._cf.master;if(!c||!m||!m.chat)return;
+  c.admins=c.admins||[];
+  var cid=m.chat.id,t=String(m.text||m.caption||"").trim(),tl=t.toLowerCase(),sk=bid+"_"+cid;
+  var pId=(m.photo&&m.photo.length)?m.photo[m.photo.length-1].file_id:null;
+  if(!cid||(!t&&!pId))return;
+  var adm=isAdmin(c,cid),isOwner=(Number(cid)===Number(c.adminId));
+  if(c.expiresAt&&Date.now()>c.expiresAt&&!adm)return await tx(c.token,cid,"⛔ <b>PLAN EXPIRED</b>\n"+L+"\n⚠️ Is bot ka monthly plan khatam ho gaya hai.");
+
+  S._us[bid]=S._us[bid]||[];if(S._us[bid].indexOf(cid)==-1)S._us[bid].push(cid);
+  S._st[bid]=S._st[bid]||0;
+
+  var mKb={keyboard:[[{text:"📱 Telecom"},{text:"🚗 Vehicle"}],[{text:"🌐 Social"},{text:"🎮 Games"}],[{text:"🤖 CREATE YOUR OWN BOT"}],[{text:"👑 ADMIN PANEL"},{text:"ℹ️ HELP"}]],resize_keyboard:true};
+  var aRows=[
+    [{text:"📊 STATS"},{text:"🤖 BOUGHT BOTS"}],
+    [{text:"➕ ADD NEW ADMIN"},{text:"📢 BROADCAST"}],
+    [{text:"💳 SET PAYMENT"},{text:"🖼️ SET LOGO/NAME"}],
+    [{text:"✍️ SET FOOTER"},{text:"💰 SET PRICE"}]
+  ];
+  if(bid=="master"&&isOwner)aRows.push([{text:"🔑 API KEYS"},{text:"⬅️ MAIN MENU"}]);
+  else aRows.push([{text:"⬅️ MAIN MENU"}]);
+  var aKb={keyboard:aRows,resize_keyboard:true};
+
+  if(tl.indexOf("/start")==0||tl.indexOf("#/start")==0||tl=="/menu"||t=="⬅️ MAIN MENU"){
+    delete S._ss[sk];
+    var w="✨ <b>WELCOME TO "+c.brand+"</b> ✨\n"+L+"\n🔹 <b>Status:</b> 🟢 Online\n🔹 <b>Tools:</b> 41+ Live APIs\n🔹 <b>Support:</b> "+c.support+"\n"+L+"\n👇 <i>Neeche se category chunein:</i>";
+    return c.logo?await ph(c.token,cid,c.logo,w,mKb):await tx(c.token,cid,w,mKb);
+  }
+  if(t=="ℹ️ HELP")return await tx(c.token,cid,"ℹ️ <b>HELP & SUPPORT</b>\n"+L+"\n📌 Category chunein aur koi bhi tool use karein.\n🤖 Apna khud ka bot banane ke liye <b>CREATE YOUR OWN BOT</b> par click karein.\n🆘 <b>Support:</b> "+c.support,mKb);
+
+  if(["📱 Telecom","🚗 Vehicle","🌐 Social","🎮 Games"].indexOf(t)!=-1){
+    delete S._ss[sk];
+    return await tx(c.token,cid,"📂 <b>"+t.toUpperCase()+" TOOLS</b>\n"+L+"\n👇 Neeche se tool select karein:",catKb(t));
+  }
+
+  // OWNER-ONLY API KEY MANAGEMENT
+  if(bid=="master"&&isOwner){
+    var apiKb={keyboard:[[{text:"🌐 SET ALL API KEY"},{text:"🎯 SET SINGLE API"}],[{text:"⬅️ ADMIN PANEL"}]],resize_keyboard:true};
+    if(t=="🔑 API KEYS"){
+      delete S._ss[sk];
+      return await tx(c.token,cid,"🔑 <b>OWNER API MANAGER</b>\n"+L+"\n🌐 <b>Global API Key:</b> <code>"+(mc.globalKey||"Not Set")+"</code>\n🎯 <b>Custom Overrides:</b> "+Object.keys(mc.customKeys||{}).length+"\n"+L+"\n👇 <i>Sabhi 41 APIs ki key ek saath badalne ke liye <b>SET ALL API KEY</b> dabayein:</i>",apiKb);
+    }
+    if(t=="🌐 SET ALL API KEY"){
+      S._ss[sk]={ed:"all_key"};
+      return await tx(c.token,cid,"🌐 <b>SET GLOBAL API KEY</b>\n"+L+"\nApni nayi API Key bhejein (yeh sabhi 41 tools aur child bots mein turant activate ho jayegi):");
+    }
+    if(t=="🎯 SET SINGLE API"){
+      S._ss[sk]={ed:"one_key"};
+      return await tx(c.token,cid,"🎯 <b>SET SINGLE TOOL KEY / URL</b>\n"+L+"\nIs format mein bhejein:\n<code>tool_id|NEW_KEY_OR_FULL_URL</code>\n\nExample:\n<code>number|mykey123</code>\n<code>insta|mykey123</code>");
+    }
+  }
+
+  // ADMIN COMMANDS (/delbot, /deladmin & /approve)
+  if(adm&&t.indexOf("/deladmin_")==0){
+    var da=Number(t.replace("/deladmin_","").trim());
+    c.admins=c.admins.filter(function(x){return x!==da;});
+    sv("ci_cf10",S._cf);
+    return await tx(c.token,cid,"🗑️ Admin <code>"+da+"</code> ko remove kar diya gaya!",aKb);
+  }
+  if(adm&&t.indexOf("/delbot_")==0){
+    var did=t.replace("/delbot_","").trim();
+    if(!S._cf[did]||did=="master")return await tx(c.token,cid,"❌ <b>Bot nahi mila.</b>",aKb);
+    if(S._pl[did]){clearInterval(S._pl[did]);delete S._pl[did];}
+    delete S._cf[did];sv("ci_cf10",S._cf);
+    return await tx(c.token,cid,"🗑️ <b>BOT REMOVED!</b>\nBot <code>"+did+"</code> stop kar diya gaya.",aKb);
+  }
+  if(adm&&t.indexOf("/approve_")==0){
+    var oid=t.replace("/approve_","").trim(),o=S._or[oid];if(!o)return await tx(c.token,cid,"❌ Order nahi mila.");
+    var nb="bot_"+Date.now(),exp=Date.now()+30*86400000;
+    S._cf[nb]={owner:bid,token:o.tok,adminId:Number(o.aid),admins:[],support:o.sup,brand:o.sup+" CYBER BOT",footer:o.sup+" CYBER BOT | "+o.sup,logo:"",upi:"",price:50,tools:o.tools,expiresAt:exp};
+    sv("ci_cf10",S._cf);runChild(nb);
+    await tx(c.token,o.buyer,"🎉 <b>PAYMENT APPROVED!</b>\n"+L+"\n🚀 Aapka bot <b>30 Days</b> ke liye LIVE ho gaya hai! Apne bot par /start bhejein.",mKb);
+    return await tx(c.token,cid,"✅ Order "+oid+" approved! Child bot LIVE.");
+  }
+
+  // CREATE YOUR OWN BOT
+  if(t=="🤖 CREATE YOUR OWN BOT"){S._ss[sk]={step:"tok",tools:[]};return await tx(c.token,cid,"🤖 <b>CREATE YOUR OWN BOT</b>\n"+L+"\n💰 Charge: ₹"+c.price+"/month per category\n\n🔑 <b>Step 1:</b> Apna <b>Bot Token</b> bhejein:");}
+  var st=S._ss[sk];
+  if(st&&st.step){
+    if(st.step=="tok"){if(t.indexOf(":")==-1)return await tx(c.token,cid,"❌ Galat Token!");st.tok=t;st.step="aid";return await tx(c.token,cid,"🆔 <b>Step 2:</b> Apna <b>Admin ID</b> (numbers) bhejein:");}
+    if(st.step=="aid"){if(!/^\d+$/.test(t))return await tx(c.token,cid,"❌ Sirf numbers bhejein!");st.aid=Number(t);st.step="sup";return await tx(c.token,cid,"👤 <b>Step 3:</b> Apna <b>Name / Support Username</b> bhejein (@user):");}
+    if(st.step=="sup"){
+      st.sup=t;st.step="tools";
+      var tKb={keyboard:[[{text:"➕ Telecom Pack (₹"+c.price+")"},{text:"➕ Vehicle Pack (₹"+c.price+")"}],[{text:"➕ Social Pack (₹"+c.price+")"},{text:"➕ Games Pack (₹"+c.price+")"}],[{text:"✅ DONE & PAY"},{text:"⬅️ MAIN MENU"}]],resize_keyboard:true};
+      return await tx(c.token,cid,"🛠️ <b>Step 4:</b> Apne bot ke liye packs select karein, phir <b>✅ DONE & PAY</b> dabayein:",tKb);
+    }
+    if(st.step=="tools"){
+      if(t=="✅ DONE & PAY"){
+        if(!st.tools.length)return await tx(c.token,cid,"⚠️ Kam se kam 1 pack select karein!");
+        var tot=st.tools.length*c.price,oid="ORD"+Math.floor(100000+Math.random()*900000);
+        st.tot=tot;st.oid=oid;st.step="pay";
+        var activeTools=[];
+        TOOLS.forEach(function(x){if(st.tools.indexOf(x[4])!=-1)activeTools.push(x[0]);});
+        S._or[oid]={buyer:cid,tok:st.tok,aid:st.aid,sup:st.sup,tools:activeTools,amt:tot};sv("ci_or10",S._or);
+        var upi="upi://pay?pa="+encodeURIComponent(c.upi||"cyberinfo@upi")+"&pn="+encodeURIComponent(c.brand)+"&am="+tot+"&cu=INR&tn="+oid;
+        var qr="https://api.qrserver.com/v1/create-qr-code/?size=350x350&data="+encodeURIComponent(upi);
+        return await ph(c.token,cid,qr,"💳 <b>PAYMENT QR CODE</b>\n"+L+"\n🆔 Order: <code>"+oid+"</code>\n💰 Total: <b>₹"+tot+"/month</b>\n"+L+"\n📸 Payment ke baad <b>Screenshot + 12-digit UTR</b> bhejein:");
+      }
+      var pm={Telecom:"📱 Telecom",Vehicle:"🚗 Vehicle",Social:"🌐 Social",Games:"🎮 Games"};
+      for(var k in pm)if(t.indexOf(k)!=-1&&st.tools.indexOf(pm[k])==-1)st.tools.push(pm[k]);
+      return await tx(c.token,cid,"✅ Selected: "+st.tools.join(", ")+"\n💰 Total: ₹"+(st.tools.length*c.price)+"/month");
+    }
+    if(st.step=="pay"){
+      var um=t.match(/\b\d{12}\b/);if(!um)return await tx(c.token,cid,"⚠️ 12-digit UTR Number bhejein.");
+      await tx(c.token,cid,"⏳ UTR verify ho raha hai...");
+      var ord=S._or[st.oid];
+      if(await chkUtr(um[0],st.tot)){
+        var nb="bot_"+Date.now(),exp=Date.now()+30*86400000;
+        S._cf[nb]={owner:bid,token:st.tok,adminId:Number(st.aid),admins:[],support:st.sup,brand:st.sup+" CYBER BOT",footer:st.sup+" CYBER BOT | "+st.sup,logo:"",upi:"",price:50,tools:ord.tools,expiresAt:exp};
+        sv("ci_cf10",S._cf);runChild(nb);delete S._ss[sk];
+        return await tx(c.token,cid,"🎉 <b>VERIFIED!</b> Aapka bot <b>30 Days</b> ke liye LIVE ho gaya hai! Apne bot par /start bhejein.",mKb);
+      }else{
+        await tx(c.token,c.adminId,"🔔 <b>NEW ORDER</b>\n🆔 "+st.oid+"\n💰 ₹"+st.tot+"\n🧾 UTR: <code>"+um[0]+"</code>\n✅ Approve: /approve_"+st.oid);
+        delete S._ss[sk];return await tx(c.token,cid,"⏳ UTR Admin ko bhej diya gaya hai. Verify hote hi bot LIVE ho jayega!",mKb);
+      }
+    }
+  }
+
+  // ADMIN PANEL
+  if(t=="👑 ADMIN PANEL"||tl=="/admin"||t=="⬅️ ADMIN PANEL"){
+    if(!adm)return await tx(c.token,cid,"⛔ Admin access denied.");
+    delete S._ss[sk];
+    var expTxt=c.expiresAt?"\n⏳ <b>Plan Validity:</b> "+Math.max(0,Math.ceil((c.expiresAt-Date.now())/86400000))+" Days Left":"";
+    return await tx(c.token,cid,"👑 <b>"+c.brand+" ADMIN PANEL</b>\n"+L+expTxt+"\n👇 <i>Setting chunein:</i>",aKb);
+  }
+  if(adm){
+    if(t=="📊 STATS")return await tx(c.token,cid,"📊 <b>LIVE STATS</b>\n"+L+"\n👥 Users: "+S._us[bid].length+"\n🔍 Total Lookups: "+S._st[bid]+"\n👑 Extra Admins: "+c.admins.length,aKb);
+    if(t=="➕ ADD NEW ADMIN"){
+      S._ss[sk]={ed:"add_admin_id"};
+      var admList=c.admins.length?"\n\n📋 <b>Current Admins:</b>\n"+c.admins.map(function(x){return "• <code>"+x+"</code> (/deladmin_"+x+")";}).join("\n"):"";
+      return await tx(c.token,cid,"➕ <b>ADD NEW ADMIN</b>\n"+L+"\n✍️ Naye Admin ka <b>Chat ID</b> (sirf numbers) bhejein:"+admList);
+    }
+    if(t=="🤖 BOUGHT BOTS"){
+      var lst="🤖 <b>BOUGHT BOTS LIST</b>\n"+L+"\n\n",cnt=0;
+      for(var k in S._cf){
+        if(k=="master")continue;var bc=S._cf[k];if(bid!="master"&&bc.owner!=bid)continue;
+        var days=bc.expiresAt?Math.max(0,Math.ceil((bc.expiresAt-Date.now())/86400000)):30;
+        cnt++;lst+="🔹 "+cnt+". <b>"+bc.brand+"</b> ("+bc.support+")\n⏳ Days Left: <b>"+days+" Days</b>\n🗑️ Remove: /delbot_"+k+"\n\n";
+      }
+      return await tx(c.token,cid,cnt?lst:lst+"📭 Koi bot buy nahi hua hai.",aKb);
+    }
+    if(t=="💳 SET PAYMENT"){S._ss[sk]={ed:"upi"};return await tx(c.token,cid,"💳 Naya UPI ID bhejein (Current: <code>"+(c.upi||"Not Set")+"</code>):");}
+    if(t=="🖼️ SET LOGO/NAME"){S._ss[sk]={ed:"brand"};return await tx(c.token,cid,"🖼️ Logo ke liye <b>Photo bhejein</b>, Name ke liye <b>Text</b>, ya hatane ke liye <code>remove</code> likhein:");}
+    if(t=="✍️ SET FOOTER"){S._ss[sk]={ed:"footer"};return await tx(c.token,cid,"✍️ API data ke neeche dikhne wala <b>Name & Username</b> bhejein:");}
+    if(t=="💰 SET PRICE"){S._ss[sk]={ed:"price"};return await tx(c.token,cid,"💰 Per-pack monthly price (number) bhejein:");}
+    if(t=="📢 BROADCAST"){S._ss[sk]={ed:"bc"};return await tx(c.token,cid,"📢 Broadcast message bhejein:");}
+    if(st&&st.ed){
+      var f=st.ed;
+      if(f=="add_admin_id"){
+        if(!/^\d+$/.test(t))return await tx(c.token,cid,"❌ Sirf numbers mein Admin Chat ID bhejein!");
+        S._ss[sk]={ed:"add_admin_save",newId:Number(t)};
+        var svKb={keyboard:[[{text:"💾 SAVE ADMIN"},{text:"❌ CANCEL"}]],resize_keyboard:true};
+        return await tx(c.token,cid,"👤 <b>New Admin Chat ID:</b> <code>"+t+"</code>\n"+L+"\nAccess dene ke liye <b>💾 SAVE ADMIN</b> par click karein:",svKb);
+      }
+      if(f=="add_admin_save"){
+        var nid=st.newId;delete S._ss[sk];
+        if(t=="💾 SAVE ADMIN"){
+          if(c.admins.indexOf(nid)==-1)c.admins.push(nid);
+          sv("ci_cf10",S._cf);
+          try{await tx(c.token,nid,"🎉 <b>ADMIN ACCESS GRANTED!</b>\n"+L+"\nAapko <b>"+c.brand+"</b> ke Admin Panel ka access mil gaya hai. /admin bhejein.");}catch(e){}
+          return await tx(c.token,cid,"✅ <b>Admin Saved!</b>\nChat ID <code>"+nid+"</code> ko Admin Panel ka access mil gaya hai.",aKb);
+        }
+        return await tx(c.token,cid,"❌ Cancelled.",aKb);
+      }
+      delete S._ss[sk];
+      if(f=="all_key"&&bid=="master"&&isOwner){mc.globalKey=t;sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ <b>Global API Key Updated!</b>\nSabhi 41 APIs mein nayi key activate ho gayi hai.",aKb);}
+      if(f=="one_key"&&bid=="master"&&isOwner&&t.indexOf("|")!=-1){var p=t.split("|");mc.customKeys=mc.customKeys||{};mc.customKeys[p[0].trim().toLowerCase()]=p[1].trim();sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ <b>"+p[0].trim()+" API Updated!</b>",aKb);}
+      if(f=="upi"){c.upi=t;sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ Payment UPI Updated!",aKb);}
+      if(f=="brand"){
+        if(pId){c.logo=pId;}else if(tl=="remove"){c.logo="";}else if(t.indexOf("http")==0){c.logo=t;}else{c.brand=t;}
+        sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ Brand / Logo Updated!",aKb);
+      }
+      if(f=="footer"){c.footer=t;sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ API Footer Updated!",aKb);}
+      if(f=="price"){c.price=Number(t)||50;sv("ci_cf10",S._cf);return await tx(c.token,cid,"✅ Price ₹"+c.price+" set!",aKb);}
+      if(f=="bc"){S._us[bid].forEach(function(u){tx(c.token,u,"📢 <b>ANNOUNCEMENT</b>\n"+L+"\n"+t);});return await tx(c.token,cid,"✅ Broadcast Sent!",aKb);}
+    }
+  }
+
+  // LOOKUP HANDLER (ALL 41 TOOLS)
+  if(TMAP[t]){
+    var ti=TMAP[t];
+    if(bid!="master"&&c.tools&&c.tools.indexOf(ti[0])==-1)return await tx(c.token,cid,"🔒 Yeh tool is bot ke plan mein active nahi hai.",mKb);
+    S._ss[sk]={lk:ti[0]};
+    var extra=ti[0]=="bomber"?" (e.g. 9876543210 5)":(ti[0]=="gstreturns"?" (e.g. GSTIN 2024-25)":"");
+    return await tx(c.token,cid,ti[1]+"\n"+L+"\n✍️ Apna <b>"+ti[3].toUpperCase()+"</b> bhejein"+extra+":");
+  }
+  if(st&&st.lk&&TMAP_ID[st.lk]){
+    var ti=TMAP_ID[st.lk],key=(mc.customKeys&&mc.customKeys[ti[0]])?mc.customKeys[ti[0]]:mc.globalKey;
+    var url="";
+    if(key&&key.indexOf("http")==0){url=key.replace("{q}",encodeURIComponent(t));}
+    else{
+      if(ti[0]=="bomber"){var sp=t.split(/\s+/);url=BASE+"bomber?key="+encodeURIComponent(key)+"&number="+encodeURIComponent(sp[0])+"&counter="+encodeURIComponent(sp[1]||"5");}
+      else if(ti[0]=="gstreturns"){var sp=t.split(/\s+/);url=BASE+"gstreturns?key="+encodeURIComponent(key)+"&gstin="+encodeURIComponent(sp[0])+"&financial_year="+encodeURIComponent(sp[1]||"2024-25");}
+      else{url=BASE+ti[2]+"?key="+encodeURIComponent(key)+"&"+ti[3]+"="+encodeURIComponent(t);}
+    }
+    await tx(c.token,cid,"⏳ <b>Fetching "+ti[1]+"...</b>");
+    var ftr="\n"+L+"\n⚡ <b>Powered by:</b> "+(c.footer||c.brand+" | "+c.support),out="❌ Data nahi mila."+ftr;
+    try{
+      var res=await fetch(url);var raw=await res.text();
+      try{raw=JSON.stringify(JSON.parse(raw),null,2);}catch(e){}
+      out=ti[1]+" <b>REPORT</b>\n"+L+"\n\n<pre>"+raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").slice(0,3500)+"</pre>"+ftr;
+    }catch(e){out="❌ <b>API Error:</b> "+e.message+ftr;}
+    S._st[bid]++;delete S._ss[sk];return await tx(c.token,cid,out,mKb);
+  }
+}
+
+var _m=null,_cid=null,_txt="";
+for(var i=0;i<ARGS.length;i++){
+  var a=ARGS[i];if(!a)continue;
+  if(t
